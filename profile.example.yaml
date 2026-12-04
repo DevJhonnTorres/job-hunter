@@ -1,0 +1,40 @@
+summary: >
+  Full Stack Software Engineer (Node.js, TypeScript, Next.js) in Cali, Colombia.
+  Founder of Zynex Labs. Builds REST APIs, integrations and Web3 apps; uses
+  AI-assisted development daily.
+skills:
+  - Node.js
+  - TypeScript
+  - Next.js
+  - React
+  - Vue 3
+  - Express
+  - PostgreSQL
+  - MongoDB
+  - Supabase
+  - Docker
+  - Linux
+  - Solidity
+projects:
+  - name: CaliCoins
+    stack: [Next.js, Node.js, TypeScript]
+    description: Event-based digital payments and ticketing platform for the Municipality of Santiago de Cali.
+  - name: Sistema antifraude
+    stack: [Vue 3, Express, TypeScript, PostgreSQL, JWT]
+    description: Survey platform with device fingerprinting, one-time tokens and atomic tabulation.
+  - name: ZynexLabs
+    stack: [Next.js, React, Tailwind, Solidity]
+    description: Company site and portfolio, with Foundry smart contracts.
+  - name: ETH Cali
+    stack: [Next.js, Supabase, Tailwind]
+    description: Bilingual community site backed by Supabase.
+  - name: Hermes
+    stack: [Docker, Python, Heroku]
+    description: 24/7 agent worker controlled through Telegram.
+rules:
+  minSalary:
+    COP: 3000000
+    USD: 1500
+  scoreThreshold: 70
+  modalities: [remote, hybrid, onsite]
+  city: Cali
