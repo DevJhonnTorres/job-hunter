@@ -6,7 +6,9 @@
   "scripts": {
     "test": "vitest run",
     "build": "tsc --noEmit",
-    "start": "tsx src/cli.ts"
+    "start": "tsx --env-file-if-exists=.env src/cli.ts",
+    "dry": "tsx --env-file-if-exists=.env src/cli.ts --dry-run",
+    "authorize": "tsx --env-file-if-exists=.env src/authorize.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.17.0",
