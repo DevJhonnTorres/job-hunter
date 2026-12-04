@@ -1,0 +1,7 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "api/run.ts": { "includeFiles": "config/**" }
+  },
+  "crons": [{ "path": "/api/run", "schedule": "0 12 * * *" }]
+}

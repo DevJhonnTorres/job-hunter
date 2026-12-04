@@ -17,12 +17,15 @@ const schema = z.object({
   }),
 });
 
-export function loadProfile(path: string): Profile {
-  const raw = parse(readFileSync(path, 'utf8'));
-  const result = schema.safeParse(raw);
+export function parseProfile(text: string, label: string): Profile {
+  const result = schema.safeParse(parse(text));
   if (!result.success) {
     const fields = result.error.issues.map((i) => i.path.join('.')).join(', ');
-    throw new Error(`Invalid profile ${path}: ${fields}`);
+    throw new Error(`Invalid profile ${label}: ${fields}`);
   }
   return result.data;
+}
+
+export function loadProfile(path: string): Profile {
+  return parseProfile(readFileSync(path, 'utf8'), path);
 }

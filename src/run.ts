@@ -9,6 +9,7 @@ export type PipelineDeps = {
   score: (job: Job) => Promise<Score>;
   append: (rows: { job: Job; score: Score }[]) => Promise<void>;
   markSeen?: (ids: string[]) => Promise<void>;
+  maxScore?: number;
 };
 
 export type PipelineSummary = { collected: number; afterFilters: number; queued: number; errors: string[] };
@@ -45,10 +46,11 @@ export async function runPipeline(deps: PipelineDeps): Promise<PipelineSummary> 
     else toRemember.push(job.id);
   }
 
-  const scores = await mapPool(candidates, CONCURRENCY, (job) => deps.score(job));
+  const toScore = deps.maxScore ? candidates.slice(0, deps.maxScore) : candidates;
+  const scores = await mapPool(toScore, CONCURRENCY, (job) => deps.score(job));
   const queued: { job: Job; score: Score }[] = [];
   const failed: Score[] = [];
-  candidates.forEach((job, i) => {
+  toScore.forEach((job, i) => {
     const score = scores[i]!;
     if (score.status !== 'ok') {
       failed.push(score);

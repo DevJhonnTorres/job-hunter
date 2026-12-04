@@ -103,4 +103,12 @@ describe('runPipeline', () => {
     expect(r.errors).toHaveLength(1);
     expect(r.errors[0]).toMatch(/2 .*scor.*invalid x-api-key/i);
   });
+
+  it('scores at most maxScore jobs per run and leaves the rest unseen for tomorrow', async () => {
+    const d = deps({ sources: [async () => [mk(1), mk(2), mk(3), mk(4), mk(5)]], maxScore: 2 });
+    await runPipeline(d.base);
+    expect(d.scored).toEqual(['t:1', 't:2']);
+    expect(d.appended).toHaveLength(2);
+    expect(d.seenMarked).not.toContain('t:3');
+  });
 });

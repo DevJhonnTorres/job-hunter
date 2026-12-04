@@ -15,10 +15,11 @@ export function newOAuthClient(redirectUri = 'http://localhost:53682'): OAuth2Cl
 }
 
 export async function getAuthClient(tokenPath = 'token.json'): Promise<OAuth2Client> {
-  if (!existsSync(tokenPath)) {
+  const fromEnv = process.env.GOOGLE_TOKEN_JSON;
+  if (!fromEnv && !existsSync(tokenPath)) {
     throw new Error(`Missing ${tokenPath}. Run "npm run authorize" once to grant Gmail and Sheets access.`);
   }
   const client = newOAuthClient();
-  client.setCredentials(JSON.parse(readFileSync(tokenPath, 'utf8')));
+  client.setCredentials(JSON.parse(fromEnv ?? readFileSync(tokenPath, 'utf8')));
   return client;
 }

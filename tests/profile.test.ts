@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest';
-import { writeFileSync, mkdtempSync } from 'node:fs';
+import { writeFileSync, mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { loadProfile } from '../src/profile.js';
+import { loadProfile, parseProfile } from '../src/profile.js';
 
 describe('loadProfile', () => {
   it('loads the example profile with the spec salary floors and threshold', () => {
@@ -20,5 +20,11 @@ describe('loadProfile', () => {
       'summary: x\nskills: [a]\nprojects: []\nrules:\n  scoreThreshold: 70\n  modalities: [remote]\n  city: Cali\n',
     );
     expect(() => loadProfile(f)).toThrow(/minSalary/);
+  });
+
+  it('parseProfile parses YAML text and names missing fields', () => {
+    const text = readFileSync('profile.example.yaml', 'utf8');
+    expect(parseProfile(text, 'env').rules.scoreThreshold).toBe(70);
+    expect(() => parseProfile('summary: x', 'env')).toThrow(/env.*skills/s);
   });
 });
