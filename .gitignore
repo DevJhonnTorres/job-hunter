@@ -1,0 +1,8 @@
+node_modules
+.env
+profile.yaml
+cv/
+token.json
+data/
+dist/
+.superpowers/
