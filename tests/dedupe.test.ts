@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { dedupe } from '../src/dedupe.js';
+import { dedupe, dedupeDetailed } from '../src/dedupe.js';
 import type { Job } from '../src/types.js';
 
 const job = (over: Partial<Job>): Job => ({
@@ -34,5 +34,14 @@ describe('dedupe', () => {
       new Set(),
     );
     expect(out).toHaveLength(2);
+  });
+
+  it('dedupeDetailed reports the duplicates it dropped, but not already-seen ids', () => {
+    const r = dedupeDetailed(
+      [job({ id: 'a:1' }), job({ id: 'b:9', source: 'b', url: 'https://x.com/jobs/1/' }), job({ id: 'c:3', url: 'https://x.com/3', title: 'Z', company: 'Q' })],
+      new Set(['c:3']),
+    );
+    expect(r.kept.map((j) => j.id)).toEqual(['a:1']);
+    expect(r.duplicates.map((j) => j.id)).toEqual(['b:9']);
   });
 });

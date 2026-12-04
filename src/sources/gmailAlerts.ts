@@ -15,7 +15,7 @@ const PROVIDERS: Provider[] = [
   { source: 'elempleo-alert', sender: /elempleo\.com/i, href: /elempleo\.com\/.+\/ofertas-trabajo\/.+-\d+/i },
 ];
 
-const ANCHOR = /<a\s[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>\s*(?:<[^>]+>\s*)*([^<]*)/gi;
+const ANCHOR = /<a\s[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi;
 
 function canonical(href: string): string | null {
   try {
@@ -26,22 +26,34 @@ function canonical(href: string): string | null {
   }
 }
 
+function firstTextLine(htmlSegment: string): string {
+  const line = htmlSegment
+    .replace(/<[^>]*>/g, '\n')
+    .split('\n')
+    .map((l) => l.trim())
+    .find((l) => l !== '');
+  return stripHtml(line ?? '', 300);
+}
+
 export function parseAlertEmail(from: string, html: string): Job[] {
   const provider = PROVIDERS.find((p) => p.sender.test(from));
   if (!provider) return [];
+  const anchors = [...html.matchAll(ANCHOR)];
   const jobs = new Map<string, Job>();
-  for (const m of html.matchAll(ANCHOR)) {
-    const [, href, anchorText, following] = m;
-    if (!href || !provider.href.test(href)) continue;
+  anchors.forEach((m, i) => {
+    const [whole, href, anchorText] = m;
+    if (!href || !provider.href.test(href)) return;
     const url = canonical(href);
-    if (!url) continue;
     const title = stripHtml(anchorText ?? '', 200);
-    const detail = stripHtml(following ?? '', 300);
+    if (!url || !title) return;
+    const id = `${provider.source}:${url}`;
+    if (jobs.has(id)) return;
+    const afterAnchor = m.index! + whole!.length;
+    const nextStart = anchors[i + 1]?.index ?? html.length;
+    const detail = firstTextLine(html.slice(afterAnchor, nextStart));
     const sep = detail.match(/\s·\s|\s-\s/);
     const company = sep ? detail.slice(0, sep.index).trim() : detail;
     const location = sep ? detail.slice(sep.index! + sep[0].length).trim() : '';
-    const id = `${provider.source}:${url}`;
-    if (!title || jobs.has(id)) continue;
     jobs.set(id, {
       id,
       source: provider.source,
@@ -54,7 +66,7 @@ export function parseAlertEmail(from: string, html: string): Job[] {
       salary: 'unknown',
       language: 'unknown',
     });
-  }
+  });
   return [...jobs.values()];
 }
 

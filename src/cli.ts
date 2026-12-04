@@ -80,7 +80,8 @@ async function main(): Promise<void> {
   console.log(
     `${dryRun ? '[dry-run] ' : ''}collected=${summary.collected} afterFilters=${summary.afterFilters} queued=${summary.queued}`,
   );
-  for (const e of summary.errors) console.error(`source error: ${e}`);
+  for (const e of summary.errors) console.error(`error: ${e}`);
+  if (summary.errors.length > 0) process.exitCode = 1;
 }
 
 main().catch((err) => {

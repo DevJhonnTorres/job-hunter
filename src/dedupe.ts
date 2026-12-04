@@ -13,18 +13,26 @@ function canonicalUrl(url: string): string {
   }
 }
 
-export function dedupe(jobs: Job[], seenIds: Set<string>): Job[] {
+export function dedupeDetailed(jobs: Job[], seenIds: Set<string>): { kept: Job[]; duplicates: Job[] } {
   const urls = new Set<string>();
   const keys = new Set<string>();
-  const out: Job[] = [];
+  const kept: Job[] = [];
+  const duplicates: Job[] = [];
   for (const job of jobs) {
     if (seenIds.has(job.id)) continue;
     const url = canonicalUrl(job.url);
     const key = `${norm(job.company)}|${norm(job.title)}`;
-    if ((job.url && urls.has(url)) || (job.company && keys.has(key))) continue;
+    if ((job.url && urls.has(url)) || (job.company && keys.has(key))) {
+      duplicates.push(job);
+      continue;
+    }
     if (job.url) urls.add(url);
     if (job.company) keys.add(key);
-    out.push(job);
+    kept.push(job);
   }
-  return out;
+  return { kept, duplicates };
+}
+
+export function dedupe(jobs: Job[], seenIds: Set<string>): Job[] {
+  return dedupeDetailed(jobs, seenIds).kept;
 }

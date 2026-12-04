@@ -10,6 +10,9 @@ function fold(s: string): string {
   return s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 }
 
+const GENERIC_LOCATION =
+  /^(colombia|latam|latin america|south america|americas|anywhere|worldwide|global|hybrid|hibrido|valle del cauca)$/;
+
 export function passesHardFilters(job: Job, profile: Profile): { pass: boolean; reason?: string } {
   const { minSalary, modalities, city } = profile.rules;
 
@@ -31,6 +34,7 @@ export function passesHardFilters(job: Job, profile: Profile): { pass: boolean; 
     return { pass: false, reason: 'on-site/hybrid not accepted' };
   }
   if (job.location.trim() === '') return { pass: true };
-  if (fold(job.location).includes(fold(city))) return { pass: true };
+  const folded = fold(job.location).replace(/[^a-z ]+/g, ' ').replace(/\s+/g, ' ').trim();
+  if (folded.includes(fold(city)) || GENERIC_LOCATION.test(folded)) return { pass: true };
   return { pass: false, reason: `on-site outside ${city} (${job.location})` };
 }

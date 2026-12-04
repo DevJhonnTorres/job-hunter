@@ -20,6 +20,7 @@ Fuentes: Greenhouse, Lever, Ashby (tableros en `config/companies.yaml`), Remote 
 4. En tu hoja crea dos pestañas:
    - `Cola`, con esta fila de encabezado en A1:L1: `id, fecha, fuente, titulo, empresa, ubicacion, remoto, salario, nota, razones, url, estado`
    - `Vistas` (vacía): guarda las ofertas descartadas para no puntuarlas de nuevo.
+   En la pantalla de consentimiento de OAuth, publica la app en modo **In production**. En modo *Testing* Google caduca el token a los 7 días y la corrida falla con `invalid_grant`.
 5. `npm run authorize` una sola vez: abre la URL que imprime, aprueba el acceso y se crea `token.json` (git-ignored).
 
 ## Uso
@@ -30,7 +31,7 @@ Fuentes: Greenhouse, Lever, Ashby (tableros en `config/companies.yaml`), Remote 
 
 ## Programarlo cada día
 
-`scripts/daily.sh` ejecuta `npm start` y guarda el log en `data/run.log`.
+`scripts/daily.sh` ejecuta `npm start` y guarda el log en `data/run.log`. Agrega `/opt/homebrew/bin` y `/usr/local/bin` al PATH porque cron usa uno mínimo; si instalaste Node con nvm, ajusta esa línea. La corrida termina con código distinto de 0 si hubo errores de fuentes o de puntaje.
 
 cron (todos los días a las 7:00):
 

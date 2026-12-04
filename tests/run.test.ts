@@ -85,4 +85,22 @@ describe('runPipeline', () => {
     expect(peak).toBeLessThanOrEqual(3);
     expect(d.appended).toHaveLength(10);
   });
+
+  it('remembers duplicates dropped within the run so they are not re-queued tomorrow', async () => {
+    const a = mk(1, { url: 'https://x.com/same' });
+    const b = mk(2, { url: 'https://x.com/same', source: 'u' });
+    const d = deps({ sources: [async () => [a, b]] });
+    await runPipeline(d.base);
+    expect(d.appended.map((x) => x.job.id)).toEqual(['t:1']);
+    expect(d.seenMarked).toContain('t:2');
+  });
+  it('reports scoring failures in errors', async () => {
+    const d = deps({
+      sources: [async () => [mk(7), mk(8)]],
+      score: async (job) => ({ jobId: job.id, score: 0, reasons: ['score_error: invalid x-api-key'], status: 'score_error' as const }),
+    });
+    const r = await runPipeline(d.base);
+    expect(r.errors).toHaveLength(1);
+    expect(r.errors[0]).toMatch(/2 .*scor.*invalid x-api-key/i);
+  });
 });

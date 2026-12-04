@@ -47,4 +47,15 @@ describe('passesHardFilters', () => {
     const p = { ...profile, rules: { ...profile.rules, modalities: ['onsite' as const] } };
     expect(passesHardFilters(job({ remote: true }), p).pass).toBe(false);
   });
+
+  it.each(['Colombia', 'LATAM', 'Latin America', 'Anywhere', 'Hybrid', 'Valle del Cauca', 'Americas'])(
+    'lets the generic non-remote location "%s" through for scoring',
+    (location) => {
+      expect(passesHardFilters(job({ remote: false, location }), profile).pass).toBe(true);
+    },
+  );
+  it('still rejects clearly other places', () => {
+    expect(passesHardFilters(job({ remote: false, location: 'United States' }), profile).pass).toBe(false);
+    expect(passesHardFilters(job({ remote: false, location: 'Bogotá, Colombia' }), profile).pass).toBe(false);
+  });
 });

@@ -53,4 +53,19 @@ describe('parseAlertEmail', () => {
   it('returns [] for an unknown sender', () => {
     expect(parseAlertEmail('news@example.com', fx('linkedin-alert.html'))).toEqual([]);
   });
+
+  it('finds the job when the card has a logo link and a title link to the same url', () => {
+    const html = '<a href="https://www.linkedin.com/comm/jobs/view/111/?t=1"><img src="logo.png"></a><a href="https://www.linkedin.com/comm/jobs/view/111/?t=2">Backend Dev</a><p>Acme · Cali</p>';
+    const jobs = parseAlertEmail('x@linkedin.com', html);
+    expect(jobs).toHaveLength(1);
+    expect(jobs[0]).toMatchObject({ title: 'Backend Dev', company: 'Acme', location: 'Cali' });
+  });
+
+  it('keeps both jobs when cards follow each other with no text in between', () => {
+    const html = '<a href="https://www.linkedin.com/comm/jobs/view/1/">Job One</a><a href="https://www.linkedin.com/comm/jobs/view/2/">Job Two</a><p>Beta · Bogotá</p>';
+    const jobs = parseAlertEmail('x@linkedin.com', html);
+    expect(jobs.map((j) => j.title)).toEqual(['Job One', 'Job Two']);
+    expect(jobs[0]!.company).toBe('');
+    expect(jobs[1]!.company).toBe('Beta');
+  });
 });

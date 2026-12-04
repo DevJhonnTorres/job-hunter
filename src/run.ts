@@ -1,4 +1,4 @@
-import { dedupe } from './dedupe.js';
+import { dedupeDetailed } from './dedupe.js';
 import { passesHardFilters } from './filter.js';
 import type { Job, Profile, Score } from './types.js';
 
@@ -37,9 +37,9 @@ export async function runPipeline(deps: PipelineDeps): Promise<PipelineSummary> 
     else errors.push(r.reason instanceof Error ? r.reason.message : String(r.reason));
   }
 
-  const fresh = dedupe(jobs, deps.seenIds);
+  const { kept: fresh, duplicates } = dedupeDetailed(jobs, deps.seenIds);
   const candidates: Job[] = [];
-  const toRemember: string[] = [];
+  const toRemember: string[] = duplicates.map((j) => j.id);
   for (const job of fresh) {
     if (passesHardFilters(job, deps.profile).pass) candidates.push(job);
     else toRemember.push(job.id);
@@ -47,12 +47,20 @@ export async function runPipeline(deps: PipelineDeps): Promise<PipelineSummary> 
 
   const scores = await mapPool(candidates, CONCURRENCY, (job) => deps.score(job));
   const queued: { job: Job; score: Score }[] = [];
+  const failed: Score[] = [];
   candidates.forEach((job, i) => {
     const score = scores[i]!;
-    if (score.status !== 'ok') return;
+    if (score.status !== 'ok') {
+      failed.push(score);
+      return;
+    }
     if (score.score >= deps.profile.rules.scoreThreshold) queued.push({ job, score });
     else toRemember.push(job.id);
   });
+
+  if (failed.length > 0) {
+    errors.push(`${failed.length} jobs failed scoring (first: ${failed[0]!.reasons[0] ?? 'unknown error'})`);
+  }
 
   await deps.append(queued);
   if (deps.markSeen && toRemember.length > 0) await deps.markSeen(toRemember);
