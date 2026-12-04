@@ -29,3 +29,12 @@ export async function getJson(url: string, fetchFn: typeof fetch = fetch): Promi
 export function looksRemote(...texts: (string | undefined)[]): boolean {
   return texts.some((t) => /remote|remoto/i.test(t ?? ''));
 }
+
+export async function getText(url: string, fetchFn: typeof fetch = fetch): Promise<string | null> {
+  try {
+    const res = await fetchFn(url, { headers: { 'User-Agent': 'job-hunter/0.1' } });
+    return res.ok ? await res.text() : null;
+  } catch {
+    return null;
+  }
+}
